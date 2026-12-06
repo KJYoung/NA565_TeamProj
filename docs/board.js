@@ -90,7 +90,7 @@ async function bindResults(file, formId, containerId, render) {
     update();
   } catch {
     form.disabled = true;
-    container.textContent = 'The chart could not be loaded. The CSV link above contains the results.';
+    container.textContent = 'The chart could not be loaded. Download the CSV for the results.';
   }
 }
 const descriptions = {

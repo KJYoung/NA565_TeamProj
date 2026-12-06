@@ -3,129 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102d3a">
-  <meta name="description" content="Research results from 20 Fraser shipboard recordings. Explore depth estimation, frame selection, and cross-view feature matching for 3D foundation models.">
-  <title>From Pixels to Pipes · Fraser Field Study</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Depth estimation, frame selection, and cross-view feature matching on 20 iPad recordings from the Fraser engine rooms.">
+  <title>From Pixels to Pipes · University of Michigan</title>
   <link rel="icon" href="assets/mark.png" type="image/png">
   <link rel="preload" href="assets/instrument-sans.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="board.js" defer></script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#results">Skip to results</a>
-<header class="mast">
-  <div class="wrap mast-inner">
-    <a class="brand" href="#top"><img width="30" height="30" src="assets/mark.png" alt="">Fraser Field Study</a>
-    <nav aria-label="Main navigation"><a href="#results">Results</a><a href="#study">Study notes</a><a class="repository" href="https://github.com/KJYoung/NA565_TeamProj">GitHub <span aria-hidden="true">↗</span></a></nav>
-  </div>
+
+<header class="paper-header">
+  <h1>From Pixels to Pipes: <span>3D Foundation Models in Dense Clutter</span></h1>
+  <ul class="authors" aria-label="Authors">
+    <li>Junyoung Kim</li><li>Shayesteh Hafezi</li><li>Cole Malinchock</li>
+  </ul>
+  <p class="affiliation">University of Michigan</p>
+  <p class="course">NA565 · Group 35 · Fall 2026</p>
+  <nav class="paper-links" aria-label="Project links">
+    <a href="#results">Results</a>
+    <a href="https://github.com/KJYoung/NA565_TeamProj">Code and data</a>
+  </nav>
 </header>
-<main id="top" class="wrap">
-  <section class="hero" aria-labelledby="title">
-    <div class="intro">
-      <p class="eyebrow"><span class="course-rule"></span>University of Michigan <span> / </span> NA565</p>
-      <h1 id="title">From pixels <br>to pipes<span class="period">.</span></h1>
-      <p class="subtitle">3D foundation models in dense shipboard clutter.</p>
-      <p class="authors">Junyoung Kim · Shayesteh Hafezi · Cole Malinchock</p>
+
+<main>
+  <figure class="teaser">
+    <div class="teaser-panels">
+      <div class="teaser-input">
+        <div class="rgb-views">
+          <a href="assets/pumpside-view-106.webp" aria-label="Enlarge PumpSide frame 106"><img src="assets/pumpside-view-106.webp" width="560" height="560" alt="View of the pipes, valve wheel, and motor beside the pump."></a>
+          <a href="assets/pumpside-view-4917.webp" aria-label="Enlarge PumpSide frame 4917"><img src="assets/pumpside-view-4917.webp" width="560" height="560" alt="Another viewpoint looking down over the pump and its pipe connections."></a>
+        </div>
+        <p>iPad RGB views</p>
+      </div>
+      <div class="teaser-output">
+        <a href="assets/pumpside-reconstruction.webp" aria-label="Enlarge the reconstructed PumpSide pointcloud"><img src="assets/pumpside-reconstruction.webp" srcset="assets/pumpside-reconstruction-small.webp 640w, assets/pumpside-reconstruction.webp 1080w" sizes="(max-width: 560px) 64vw, 400px" width="1080" height="775" alt="RGB pointcloud of the PumpSide engine room showing the same pipes, motor, and pump in 3D." fetchpriority="high"></a>
+        <p>VGGT-Ω reconstruction</p>
+      </div>
     </div>
-    <figure class="hero-view">
-      <a class="hero-image" href="assets/pumpside-reconstruction.webp" aria-label="Enlarge the PumpSide RGB pointcloud">
-        <img src="assets/pumpside-reconstruction.webp" srcset="assets/pumpside-reconstruction-small.webp 640w, assets/pumpside-reconstruction.webp 1080w" sizes="(max-width: 760px) 96vw, 50vw" width="1080" height="775" alt="RGB pointcloud of the PumpSide engine room with pipes, pumps, and overhead structure reconstructed in 3D." fetchpriority="high">
-      </a>
-      <figcaption><span><b>PumpSide</b><span class="fig-divider"> / </span> RGB pointcloud</span><span>VGGT-Ω</span></figcaption>
-    </figure>
+    <figcaption><strong>PumpSide.</strong> Two views from the iPad recording and the RGB pointcloud reconstructed from the camera sequence.</figcaption>
+  </figure>
+
+  <section class="overview reading" aria-labelledby="overview-title">
+    <h2 id="overview-title">Overview</h2>
+    <p>In a ship’s engine room, pipes cross at different depths and nearly identical valves sit side by side. We recorded 20 routes on the Fraser with an iPad Pro to study how well 3D foundation models estimate depth, which camera views to keep for reconstruction, and whether a feature can find the same physical point in another view.</p>
   </section>
-  <div class="study-numbers" aria-label="Study scope">
-    <div><strong>20</strong><span>Shipboard recordings</span></div>
-    <div><strong>7,821</strong><span>Depth evaluation frames</span></div>
-    <div><strong>1,280</strong><span>Matching pairs</span></div>
-  </div>
+
   <section id="results" class="results" aria-labelledby="results-title">
-    <h2 id="results-title">Experimental results</h2>
-    <nav class="topics" aria-label="Experiment"><a href="#depth" id="tab-depth">Depth estimation</a><a href="#frames" id="tab-frames">Frame selection</a><a href="#matching" id="tab-matching">Feature matching</a></nav>
+    <h2 id="results-title">Results</h2>
+    <nav class="topics" aria-label="Experiment">
+      <a href="#depth" id="tab-depth">Depth estimation</a><a href="#frames" id="tab-frames">Frame selection</a><a href="#matching" id="tab-matching">Feature matching</a>
+    </nav>
 
     <article id="depth" class="panel" aria-labelledby="tab-depth">
-      <div class="result-grid">
-        <div class="card">
-          <div class="card-title"><h3>Depth against held-out LiDAR</h3><a class="data-link" href="data/depth.csv" download>CSV ↓</a></div>
-          <p class="deck">Mean absolute error in centimeters. Lower is better.</p>
-          <fieldset class="choices" id="depth-filter"><legend>Input type</legend>
-            <label><input type="radio" name="input" value="Sensor-guided" checked><span>Sensor-guided</span></label>
-            <label><input type="radio" name="input" value="Sensor-scaled RGB"><span>Scaled RGB</span></label>
-            <label><input type="radio" name="input" value="Native metric RGB"><span>Native RGB</span></label>
-          </fieldset>
-          <div id="depth-bars" class="bars" aria-live="polite"></div>
-          <p id="depth-protocol" class="chart-note">Sensor-guided methods receive the visible iPad depth cells.</p>
-        </div>
-        <aside class="finding">
-          <p class="eyebrow">Depth discontinuities</p>
-          <h3>Edges are the hardest to fill.</h3>
-          <p>At depth edges, PriorDA reduced error from <strong>17.9 to 12.5 cm</strong> relative to sensor interpolation. On flat surfaces, both methods were close to 1 cm.</p>
-          <dl class="mini-stats"><div><dt>Edge cells</dt><dd>7.4%</dd></div><div><dt>Flat cells</dt><dd>92.6%</dd></div></dl>
-        </aside>
+      <h3>Depth against held-out LiDAR</h3>
+      <p>We hid 64 small LiDAR patches in every tenth frame and measured depth error at those locations. The mean absolute error (MAE) pools 7,797,797 valid cells across 7,821 frames.</p>
+      <div class="experiment">
+        <fieldset class="choices" id="depth-filter"><legend>Input type</legend>
+          <label><input type="radio" name="input" value="Sensor-guided" checked><span>Sensor-guided</span></label>
+          <label><input type="radio" name="input" value="Sensor-scaled RGB"><span>Scaled RGB</span></label>
+          <label><input type="radio" name="input" value="Native metric RGB"><span>Native RGB</span></label>
+        </fieldset>
+        <div class="chart-heading"><span>Model</span><span>MAE (cm) ↓</span></div>
+        <div id="depth-bars" class="bars" aria-live="polite"></div>
+        <p id="depth-protocol" class="chart-note">Sensor-guided methods receive the visible iPad depth cells.</p>
+        <a class="data-link" href="data/depth.csv" download>Download depth results (CSV)</a>
       </div>
-      <div class="subresult"><div><h3>More context improved per-frame depth</h3><p>Eight spaced views reduced sensor-scaled depth MAE for all four RGB models compared with one view. VGGT-Ω reached <strong>13.80 cm</strong> with eight views, down from 18.65 cm.</p></div>
-      <div><h3>Evaluation</h3><p>We hid 64 small patches in every tenth frame and compared predictions with the recorded iPad values at those locations. The depth MAE pools 7,797,797 valid cells.</p></div></div>
+      <p><strong>Depth edges.</strong> Edges accounted for 7.4% of evaluated cells. PriorDA reduced edge error from 17.9 cm with interpolation to 12.5 cm. On flat surfaces, both methods were close to 1 cm.</p>
+      <p><strong>Number of views.</strong> Eight spaced views reduced sensor-scaled depth MAE for all four RGB models compared with one view. VGGT-Ω went from 18.65 cm to 13.80 cm.</p>
       <noscript><p>Sensor-guided depth MAE was 2.05 cm for PriorDA, 2.30 cm for interpolation, and 7.11 cm for PromptDA. The CSV contains all model conditions.</p></noscript>
     </article>
 
     <article id="frames" class="panel" aria-labelledby="tab-frames">
-      <div class="result-grid">
-        <div class="card">
-          <div class="card-title"><h3>Which frames should the map keep?</h3><a class="data-link" href="data/frame-selection.csv" download>CSV ↓</a></div>
-          <p class="deck">Full-route map depth MAE in centimeters for VGGT-Ω at 512 × 512. Lower is better.</p>
-          <fieldset class="choices" id="frame-filter"><legend>Input frames per recording</legend>
-            <label><input type="radio" name="budget" value="40"><span>40</span></label><label><input type="radio" name="budget" value="80"><span>80</span></label><label><input type="radio" name="budget" value="160" checked><span>160</span></label><label><input type="radio" name="budget" value="318"><span>318</span></label>
-          </fieldset>
-          <div id="frame-bars" class="bars" aria-live="polite"></div>
-          <p class="chart-note">FPS denotes farthest-point sampling. All selectors use the same input budget within each comparison.</p>
-        </div>
-        <aside class="finding"><p class="eyebrow">Coverage and accuracy</p><h3>More frames covered more of the ship.</h3>
-          <p>Uniform sampling increased coverage from <strong>95.9% to 98.1%</strong> when the budget rose from 160 to 318 frames. The smaller budget gave lower map depth MAE in 18 of 20 recordings.</p>
-          <dl class="mini-stats"><div><dt>160 frames</dt><dd>39.73 <small>cm</small></dd></div><div><dt>318 frames</dt><dd>43.60 <small>cm</small></dd></div></dl>
-        </aside>
+      <h3>Frame selection for full-route reconstruction</h3>
+      <p>We compared seven ways to select frames for one VGGT-Ω inference pass at 512 × 512. We scored each map over the full route wherever both map and sensor supplied depth, then averaged equally over the 20 recordings.</p>
+      <div class="experiment">
+        <fieldset class="choices" id="frame-filter"><legend>Frames per recording</legend>
+          <label><input type="radio" name="budget" value="40"><span>40</span></label>
+          <label><input type="radio" name="budget" value="80"><span>80</span></label>
+          <label><input type="radio" name="budget" value="160" checked><span>160</span></label>
+          <label><input type="radio" name="budget" value="318"><span>318</span></label>
+        </fieldset>
+        <div class="chart-heading"><span>Frame selector</span><span>Map MAE (cm) ↓</span></div>
+        <div id="frame-bars" class="bars" aria-live="polite"></div>
+        <p class="chart-note">All bars use a 0–65 cm scale. FPS denotes farthest-point sampling.</p>
+        <a class="data-link" href="data/frame-selection.csv" download>Download frame-selection results (CSV)</a>
       </div>
-      <div class="subresult"><div><h3>Route continuity mattered at 40 frames</h3><p>The largest route gap averaged 1.84 m with uniform sampling and 5.30 m with DINOv3 farthest-point sampling. Their map depth errors were 45.76 and 63.27 cm, respectively.</p></div>
-      <div><h3>Camera trajectory</h3><p>On the 69 m PumpSide walk, the aligned VGGT-Ω trajectory differed from ARKit by about 12 cm RMS with 160 frames. This is a single-recording pose comparison.</p></div></div>
-      <noscript><p>For the full set of seven selectors at each of the four budgets, download the frame selection CSV.</p></noscript>
+      <p><strong>Coverage and accuracy.</strong> With uniform sampling, increasing the budget from 160 to 318 frames raised sensor coverage from 95.9% to 98.1%. Map MAE increased from 39.73 to 43.60 cm. The smaller budget gave lower error in 18 of 20 recordings.</p>
+      <p><strong>Gaps along the route.</strong> At 40 frames, the largest gap averaged 1.84 m with uniform sampling and 5.30 m with DINOv3 farthest-point sampling. Map depth MAE was 45.76 and 63.27 cm, respectively.</p>
+      <p><strong>Camera trajectory.</strong> On the 69 m PumpSide walk, the aligned VGGT-Ω trajectory differed from ARKit by about 12 cm RMS with 160 frames.</p>
+      <noscript><p>The CSV reports all seven selectors at each of the four frame budgets.</p></noscript>
     </article>
 
     <article id="matching" class="panel" aria-labelledby="tab-matching">
-      <div class="result-grid">
-        <div class="card chart-card">
-          <div class="card-title"><h3>Matching accuracy by layer</h3><a class="data-link" href="data/matching.csv" download>CSV ↓</a></div>
-          <p class="deck">Exact patch retrieval across 1,280 image pairs. Higher is better.</p>
-          <fieldset class="choices" id="hit-filter"><legend>Retrieval metric</legend>
-            <label><input type="radio" name="hit" value="1" checked><span>Hit@1</span></label><label><input type="radio" name="hit" value="5"><span>Hit@5</span></label>
-          </fieldset>
-          <a class="chart-image" id="hit-enlarge" href="assets/03-layer-sweep.webp"><img id="hit-chart" src="assets/03-layer-sweep.webp" width="1600" height="789" alt="Exact Hit@1 peaks at VGGT L14 (37.6%) and VGGT-Ω L15 (38.5%)." loading="lazy"></a>
-          <p id="hit-caption" class="chart-note" aria-live="polite">Hit@1 counts a match when the highest-ranked cell is the exact reference cell.</p>
-        </div>
-        <aside class="finding"><p class="eyebrow">Cross-view correspondence</p><h3>Middle layers found the same patch most often.</h3>
-          <p>VGGT and VGGT-Ω peaked at <strong>layers 13–15</strong>. VGGT-Ω led on the first choice. VGGT more often placed the correct cell among its five best candidates.</p>
-          <dl class="mini-stats"><div><dt>Best Hit@1</dt><dd>38.5%</dd></div><div><dt>Best Hit@5</dt><dd>68.5%</dd></div></dl>
-        </aside>
+      <h3>Matching the same patch across views</h3>
+      <p>We used iPad depth and ARKit poses to locate the same 3D point in a second image. Across 1,280 pairs, VGGT and VGGT-Ω matched patches most accurately in their middle layers (L13–L15).</p>
+      <div class="experiment">
+        <fieldset class="choices" id="hit-filter"><legend>Retrieval metric</legend>
+          <label><input type="radio" name="hit" value="1" checked><span>Hit@1</span></label>
+          <label><input type="radio" name="hit" value="5"><span>Hit@5</span></label>
+        </fieldset>
+        <a class="chart-image" id="hit-enlarge" href="assets/03-layer-sweep.webp"><img id="hit-chart" src="assets/03-layer-sweep.webp" width="1600" height="789" alt="Exact Hit@1 peaks at VGGT L14 (37.6%) and VGGT-Ω L15 (38.5%)." loading="lazy"></a>
+        <p id="hit-caption" class="chart-note" aria-live="polite">Hit@1 counts a match when the highest-ranked cell is the exact reference cell.</p>
+        <a class="data-link" href="data/matching.csv" download>Download layer results (CSV)</a>
       </div>
-      <div class="examples">
-        <figure><a href="assets/01-wheel-identity.webp"><img src="assets/01-wheel-identity.webp" alt="Valve hub retrieval maps for VGGT-Ω, DINOv2, and DINOv3 across two recordings." width="1600" height="758" loading="lazy"></a><figcaption><h3>Two wheels, two identities</h3>VGGT-Ω kept the two wheels distinct. DINOv2 chose the black wheel twice and DINOv3 chose the red wheel twice.</figcaption></figure>
-        <figure><a href="assets/02-layer-spotlight.webp"><img src="assets/02-layer-spotlight.webp" alt="RGB and cosine similarity maps for a ladder-side patch at VGGT layers 0, 14, and 23." width="1600" height="877" loading="lazy"></a><figcaption><h3>One patch beside a ladder</h3>L0 peaked off target, L14 pinpointed the patch, and L23 responded broadly to nearby equipment.</figcaption></figure>
-      </div>
-      <details class="case-study"><summary>See the best and worst frame pairs</summary><a href="assets/07-correspondence-vggt.webp"><img src="assets/07-correspondence-vggt.webp" alt="Sixteen VGGT L14 correspondence lines on the best and worst eligible pairs." width="1600" height="552" loading="lazy"></a><p>Among 697 pairs with at least 64 supported queries, the best and worst pairs averaged 77.7% and 0% Hit@1 across four descriptors. The figure shows the same 16 spatially distributed VGGT L14 queries per pair; its counts use all supported queries.</p></details>
+      <p>VGGT-Ω led on the first choice (38.5% Hit@1 at L15). VGGT more often placed the correct cell in its top five (68.5% Hit@5 at L14).</p>
+      <figure class="result-figure">
+        <a href="assets/01-wheel-identity.webp"><img src="assets/01-wheel-identity.webp" alt="Valve hub retrieval maps for VGGT-Ω, DINOv2, and DINOv3 across two recordings." width="1600" height="758" loading="lazy"></a>
+        <figcaption><strong>Two valve wheels.</strong> VGGT-Ω kept the red and black hubs distinct. DINOv2 chose the black wheel twice, and DINOv3 chose the red wheel twice.</figcaption>
+      </figure>
+      <figure class="result-figure">
+        <a href="assets/02-layer-spotlight.webp"><img src="assets/02-layer-spotlight.webp" alt="RGB and cosine similarity maps for a ladder-side patch at VGGT layers 0, 14, and 23." width="1600" height="877" loading="lazy"></a>
+        <figcaption><strong>Layer response.</strong> L0 peaked off target, L14 pinpointed the patch beside the ladder, and L23 responded broadly to nearby equipment.</figcaption>
+      </figure>
+      <details class="case-study"><summary>See the best and worst frame pairs</summary>
+        <figure class="result-figure"><a href="assets/07-correspondence-vggt.webp"><img src="assets/07-correspondence-vggt.webp" alt="Sixteen VGGT L14 correspondence lines on the best and worst eligible pairs." width="1600" height="552" loading="lazy"></a>
+          <figcaption>Among 697 pairs with at least 64 supported queries, the best and worst averaged 77.7% and 0% Hit@1 across four descriptors. The figure shows 16 spatially distributed VGGT L14 queries per pair. Its counts use every supported query.</figcaption>
+        </figure>
+      </details>
     </article>
   </section>
 
-  <section id="study" class="study-notes" aria-labelledby="study-title">
-    <div><p class="eyebrow">NA565 · Group 35</p><h2 id="study-title">Study notes</h2></div>
-    <div class="note-text">
-      <p>We recorded 20 routes on one ship using an iPad Pro. Depth errors measure agreement with held-out iPad LiDAR samples. We had no independent depth ground truth or LiDAR confidence map.</p>
-      <details><summary>Frame and patch evaluation</summary><p>Map metrics give each recording equal weight. We reserved 10% of views for novel-view evaluation and assessed depth over the full route wherever both map and sensor provided depth.</p><p>For feature matching, ARKit poses and iPad depth identify corresponding 16 × 16 pixel cells. Each query searches 1,024 target cells. Across 1,280 pairs, 99,085 of the 256-per-image corner-selected queries had depth support. Patch accuracy is averaged equally over recordings. The two valve hubs were labeled manually.</p></details>
-      <div class="capture-strip" aria-label="Recording locations">
-        <figure><img src="assets/pump-side.webp" width="512" height="512" alt="Pipes and a ladder in the PumpSide capture." loading="lazy"><figcaption>PumpSide</figcaption></figure>
-        <figure><img src="assets/engine-pump.webp" width="512" height="512" alt="Lower engine-room pump and adjacent pipework." loading="lazy"><figcaption>Engine-room pump</figcaption></figure>
-        <figure><img src="assets/wheel-assembly.webp" width="512" height="512" alt="The red and black valve wheels on the steam ejector." loading="lazy"><figcaption>Steam ejector</figcaption></figure>
-      </div>
+  <section id="study" class="reading study" aria-labelledby="study-title">
+    <h2 id="study-title">Study notes</h2>
+    <p>All 20 recordings came from one ship. Depth errors measure agreement with held-out iPad LiDAR samples. We had no independent depth ground truth or LiDAR confidence map.</p>
+    <details><summary>Evaluation protocol</summary>
+      <p>For reconstruction, we reserved 10% of the views for novel-view evaluation. For matching, each source image contributed 256 corner-selected queries, of which 99,085 had depth support across all pairs. Each query searched 1,024 target cells of 16 × 16 pixels. We averaged accuracy equally across recordings. The two valve hubs were labeled manually.</p>
+    </details>
+    <div class="capture-strip" aria-label="Recording locations">
+      <figure><img src="assets/pump-side.webp" width="512" height="512" alt="Pipes and a ladder in the PumpSide recording." loading="lazy"><figcaption>PumpSide</figcaption></figure>
+      <figure><img src="assets/engine-pump.webp" width="512" height="512" alt="Lower engine-room pump and adjacent pipework." loading="lazy"><figcaption>Engine-room pump</figcaption></figure>
+      <figure><img src="assets/wheel-assembly.webp" width="512" height="512" alt="Red and black valve wheels on the steam ejector." loading="lazy"><figcaption>Steam ejector</figcaption></figure>
     </div>
   </section>
 </main>
-<footer class="footer"><div class="wrap"><span>University of Michigan · NA565 · Fall 2026</span><div class="footer-links"><a href="https://github.com/KJYoung/NA565_TeamProj">Project repository ↗</a><a href="share/fraser-board-qr.png" download>QR code · PNG ↓</a><a href="share/fraser-board-qr.svg" download>Print SVG ↓</a></div></div></footer>
+<footer><a href="https://github.com/KJYoung/NA565_TeamProj">GitHub</a><a href="share/fraser-board-qr.png" download>QR code (PNG)</a><a href="share/fraser-board-qr.svg" download>QR code (SVG)</a></footer>
 </body>
 </html>
