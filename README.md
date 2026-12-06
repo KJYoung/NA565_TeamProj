@@ -4,6 +4,10 @@ A mobile-friendly research results board for NA565 Group 35 at the University of
 
 [Open the results board](https://kjyoung.github.io/NA565_TeamProj/)
 
+[Download the QR code (PNG)](docs/share/fraser-board-qr.png) · [Print the QR code (SVG)](docs/share/fraser-board-qr.svg)
+
+The QR code opens the public results board. The vector version is suitable for the printed poster. Keep the white border when placing it.
+
 ## Run locally
 
 From the repository root:
