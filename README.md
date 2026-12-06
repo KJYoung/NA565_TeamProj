@@ -27,5 +27,6 @@ Edit the static HTML, CSS, JavaScript, images, or result tables in `docs/`, then
 - **Depth:** masked sensor evaluation with 7,821 target frames. The CSV retains all 19 masked configurations. Per-frame errors measure agreement with iPad LiDAR.
 - **Frame selection:** 28 VGGT-Ω configurations at 512 × 512, spanning seven selectors and four frame budgets. Reconstruction errors are measured over the full route and averaged across recordings.
 - **Feature matching:** 50 feature choices evaluated on the same pairs with 256 corner-selected source cells. The patch metrics average exact-cell accuracy across recordings.
+- **3D scans:** interactive VGGT-Ω point clouds of six recordings and all 20 combined, built from 600-frame blocks with 160 frames per pass and placed with ARKit poses. The viewer and the 43 MB of scan data load only when the tab is opened. `docs/scans/*.bin` holds quantised positions (`uint16`), RGB and a block or recording index per point; `tools/export_scans.py` regenerates them from the full-resolution clouds. three.js 0.160 is vendored in `docs/vendor/three/` with its MIT license.
 
 Project authors: Junyoung Kim, Shayesteh Hafezi, and Cole Malinchock. Instrument Sans is distributed with its license in `docs/assets/`.

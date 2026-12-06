@@ -10,6 +10,7 @@
   <link rel="preload" href="assets/instrument-sans.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="board.js" defer></script>
+  <script src="scans.js" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#results">Skip to results</a>
@@ -53,7 +54,7 @@
   <section id="results" class="results" aria-labelledby="results-title">
     <h2 id="results-title">Results</h2>
     <nav class="topics" aria-label="Experiment">
-      <a href="#depth" id="tab-depth">Depth estimation</a><a href="#frames" id="tab-frames">Frame selection</a><a href="#matching" id="tab-matching">Feature matching</a>
+      <a href="#depth" id="tab-depth">Depth estimation</a><a href="#frames" id="tab-frames">Frame selection</a><a href="#matching" id="tab-matching">Feature matching</a><a href="#scans" id="tab-scans">3D scans</a>
     </nav>
 
     <article id="depth" class="panel" aria-labelledby="tab-depth">
@@ -90,7 +91,7 @@
         <p class="chart-note">All bars use a 0–65 cm scale. FPS denotes farthest-point sampling.</p>
         <a class="data-link" href="data/frame-selection.csv" download>Download frame-selection results (CSV)</a>
       </div>
-      <p><strong>Coverage and accuracy.</strong> With uniform sampling, increasing the budget from 160 to 318 frames raised sensor coverage from 95.9% to 98.1%. Map MAE increased from 39.73 to 43.60 cm. The smaller budget gave lower error in 18 of 20 recordings.</p>
+      <p><strong>Coverage and accuracy.</strong> With uniform sampling, increasing the budget from 160 to 318 frames raised sensor coverage from 95.9% to 98.1%. Map MAE increased from 39.73 to 43.60 cm. The smaller budget gave lower error in 18 of 20 recordings. A single 608-frame pass split across two GPUs raised coverage to 98.9% and MAE to 48.02 cm. The <a href="#scans">3D scans</a> tab shows how 600-frame blocks avoid this trade-off.</p>
       <p><strong>Gaps along the route.</strong> At 40 frames, the largest gap averaged 1.84 m with uniform sampling and 5.30 m with DINOv3 farthest-point sampling. Map depth MAE was 45.76 and 63.27 cm, respectively.</p>
       <p><strong>Camera trajectory.</strong> On the 69 m PumpSide walk, the aligned VGGT-Ω trajectory differed from ARKit by about 12 cm RMS with 160 frames.</p>
       <noscript><p>The CSV reports all seven selectors at each of the four frame budgets.</p></noscript>
@@ -122,6 +123,41 @@
           <figcaption>Among 697 pairs with at least 64 supported queries, the best and worst averaged 77.7% and 0% Hit@1 across four descriptors. The figure shows 16 spatially distributed VGGT L14 queries per pair. Its counts use every supported query.</figcaption>
         </figure>
       </details>
+    </article>
+
+    <article id="scans" class="panel" aria-labelledby="tab-scans">
+      <h3>Whole-route reconstructions</h3>
+      <p>One VGGT-Ω pass fits about 320 frames on a 32 GB GPU, but a recording has 1,700 to 10,300. We split each recording into consecutive 600-frame blocks, ran VGGT-Ω on 160 evenly spaced frames per block, scaled each block to metres, and placed every frame with its ARKit pose.</p>
+      <div class="experiment">
+        <fieldset class="choices" id="scan-filter"><legend>Recording</legend>
+          <label><input type="radio" name="scan" value="LowerEngineRoom_PumpSide" checked><span>PumpSide</span></label>
+          <label><input type="radio" name="scan" value="UpperEngineRoom_Back"><span>Upper engine room</span></label>
+          <label><input type="radio" name="scan" value="CatWalk_Pipes"><span>Catwalk</span></label>
+          <label><input type="radio" name="scan" value="SteeringRoom1"><span>Steering room</span></label>
+          <label><input type="radio" name="scan" value="LowerEngineRoom_GeneratorOne"><span>Generator</span></label>
+          <label><input type="radio" name="scan" value="LowerEngineRoom_SteamEjector"><span>Steam ejector</span></label>
+          <label><input type="radio" name="scan" value="WholeShip"><span>All 20 combined</span></label>
+        </fieldset>
+        <fieldset class="choices" id="scan-colour"><legend>Colour</legend>
+          <label><input type="radio" name="scan-colour" value="rgb" checked><span>RGB</span></label>
+          <label><input type="radio" name="scan-colour" value="label"><span id="scan-label-name">600-frame block</span></label>
+          <label><input type="radio" name="scan-colour" value="height"><span>Height</span></label>
+        </fieldset>
+        <div class="scan-view">
+          <canvas id="scan-canvas" aria-label="Interactive point cloud. Drag to rotate, right-drag to pan, scroll to zoom."></canvas>
+          <p id="scan-status" class="scan-status">The viewer loads when this tab opens.</p>
+        </div>
+        <div class="scan-tools">
+          <label>Point size <input id="scan-size" type="range" min="0.4" max="4" step="0.1" value="1.6"></label>
+          <label>Ceiling cut <input id="scan-cut" type="range" min="0.2" max="1" step="0.01" value="1"></label>
+          <button type="button" id="scan-reset">Reset view</button>
+        </div>
+        <p id="scan-facts" class="chart-note" aria-live="polite">Drag to rotate, right-drag or two-finger drag to pan, scroll or pinch to zoom.</p>
+      </div>
+      <p><strong>Block-wise reconstruction.</strong> Scoring each camera on its own block, map MAE averaged 30.5 cm, compared with 39.7 cm for a single 160-frame pass. Blocks were better in 16 of 20 recordings and covered 99.4% of the sensor depth.</p>
+      <p><strong>Joined map.</strong> Joining all blocks with ARKit poses covered the whole route but raised map MAE to 44.5 cm. The map renderer keeps the nearest point from any input frame, so stray points at depth edges accumulate as more frames are fused.</p>
+      <p><strong>Thinned for the web.</strong> Each scan keeps one point per 2.5 cm and at most 600,000 points. The combined scan keeps 60,000 points per recording.</p>
+      <noscript><p>The interactive viewer needs JavaScript and WebGL.</p></noscript>
     </article>
   </section>
 
