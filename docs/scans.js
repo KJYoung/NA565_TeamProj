@@ -6,6 +6,34 @@ const PALETTE = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e
                  '#aec7e8','#ffbb78','#98df8a','#ff9896','#c5b0d5','#c49c94','#f7b6d2','#c7c7c7','#dbdb8d','#9edae5'];
 let started = false;
 
+// Room photos under the viewer. docs/scans/photos.json lists them per recording; each image may be
+// .jpg, .jpeg or .png: if the listed file is missing, the other extensions are tried before the tile is dropped.
+const EXTENSIONS = ['.jpg', '.png', '.jpeg', '.JPG', '.PNG', '.JPEG'];
+const photoList = fetch('scans/photos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
+function photoTile(p) {
+  const base = p.src.replace(/\.(jpe?g|png)$/i, ''), tried = new Set();
+  const a = document.createElement('a'), img = document.createElement('img');
+  a.target = '_blank'; a.rel = 'noopener';
+  img.alt = p.alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+  const use = src => { tried.add(src); img.src = src; a.href = src; };
+  img.addEventListener('error', () => {
+    const next = [p.src, ...EXTENSIONS.map(e => base + e)].find(src => !tried.has(src));
+    if (next) use(next); else a.remove();
+  });
+  use(p.src);
+  a.append(img);
+  return a;
+}
+
+async function showPhotos(key) {
+  const items = (await photoList)[key] || [], box = $('scan-photos');
+  box.replaceChildren(...items.map(photoTile));
+  box.hidden = !items.length;
+}
+showPhotos(document.querySelector('#scan-filter :checked').value);
+document.getElementById('scan-filter').addEventListener('change', e => showPhotos(e.target.value));
+
 function startWhenVisible() {
   if (started || panel.hidden) return;
   started = true;
@@ -46,20 +74,6 @@ async function start() {
   resize();
 
   const list = await (await fetch('scans/index.json')).json();
-  const photos = await fetch('scans/photos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
-
-  function showPhotos(entry) {
-    // Photos of the room under the viewer; edit docs/scans/photos.json to change them.
-    const box = $('scan-photos'), items = photos[entry.key] || [];
-    box.replaceChildren(...items.map(p => {
-      const a = document.createElement('a'), img = document.createElement('img');
-      a.href = p.src; a.target = '_blank'; a.rel = 'noopener';
-      img.src = p.src; img.alt = p.alt || entry.title; img.loading = 'lazy'; img.decoding = 'async';
-      a.append(img); return a;
-    }));
-    box.hidden = !items.length;
-  }
-
   async function load(entry) {
     if (cache.has(entry.key)) return cache.get(entry.key);
     const response = await fetch(entry.file);
@@ -135,7 +149,6 @@ async function start() {
   async function show(key) {
     const entry = list.find(e => e.key === key) || list[0];
     current = entry;
-    showPhotos(entry);
     $('scan-label-name').textContent = entry.label === 'capture' ? 'Recording' : '600-frame block';
     status.textContent = `Loading ${entry.title}…`; status.hidden = false;
     const data = await load(entry);
