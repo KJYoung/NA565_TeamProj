@@ -147,14 +147,14 @@
           <canvas id="scan-canvas" aria-label="Interactive point cloud. Drag to rotate, right-drag to pan, scroll to zoom."></canvas>
           <p id="scan-status" class="scan-status">The viewer loads when this tab opens.</p>
         </div>
+        <!-- Room photos come from docs/scans/photos.json (one list of images per recording). -->
+        <div id="scan-photos" class="scan-photos" aria-label="Photos of this room" hidden></div>
         <div class="scan-tools">
-          <label>Point size <input id="scan-size" type="range" min="1" max="6" step="0.1" value="2.1"></label>
+          <label>Point size <input id="scan-size" type="range" min="1" max="6" step="0.1" value="1"></label>
           <label>Ceiling cut <input id="scan-cut" type="range" min="0.2" max="1" step="0.01" value="1"></label>
           <button type="button" id="scan-reset">Reset view</button>
         </div>
         <p id="scan-facts" class="chart-note" aria-live="polite">Drag to rotate, right-drag or two-finger drag to pan, scroll or pinch to zoom.</p>
-        <!-- Room photos come from docs/scans/photos.json (one list of images per recording). -->
-        <div id="scan-photos" class="scan-photos" aria-label="Photos of this room" hidden></div>
       </div>
       <p><strong>Block-wise reconstruction.</strong> Scoring each camera on its own block, map MAE averaged 30.5 cm, compared with 39.7 cm for a single 160-frame pass. Blocks were better in 16 of 20 recordings and covered 99.4% of the sensor depth.</p>
       <p><strong>Joined map.</strong> Joining all blocks with ARKit poses covered the whole route but raised map MAE to 44.5 cm. The map renderer keeps the nearest point from any input frame, so stray points at depth edges accumulate as more frames are fused.</p>

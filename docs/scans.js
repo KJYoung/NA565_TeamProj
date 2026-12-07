@@ -32,7 +32,7 @@ async function start() {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   const ceiling = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e9);   // keeps points with z <= constant
-  const material = new THREE.PointsMaterial({size: 2.1, vertexColors: true, sizeAttenuation: false, clippingPlanes: [ceiling]});
+  const material = new THREE.PointsMaterial({size: 1, vertexColors: true, sizeAttenuation: false, clippingPlanes: [ceiling]});
   const cache = new Map();
   let points = null, current = null, zRange = [0, 1];
 
