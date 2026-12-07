@@ -1,21 +1,20 @@
 """Export thinned VGGT-Omega scans for the 3D scans tab (docs/scans/*.bin + docs/scans/index.json).
 
-Inputs (built on the lab desktop, not in this repo):
-  per-capture coloured clouds in the ShipMap ship frame (x/y horizontal, z up, metres), 1.5 cm voxels,
-  and the per-block point sets used to colour each point by its 600-frame block.
+Inputs (built on the lab desktop, not in this repo): one NPZ per capture with P (points, metres, z up),
+  C (uint8 RGB) and L (600-frame block index), from 1.5 cm voxels. Each capture is placed with its own
+  ARKit poses (one yaw + translation per capture into the ShipMap ship frame), as in the Frame Budget viewer.
+  ShipMap's per-frame poses are not used: they move parts of some routes 1.5-4 m vertically.
 
 Binary layout per scan, little endian, n points:
   uint16[n*3]  position, quantised: p = origin + q * step   (origin, step in index.json)
   uint8[n*3]   RGB colour
   uint8[n]     label (600-frame block index; capture index for the whole-ship scan)
 
-usage: export_scans.py BLOCK_DIR PER_SCAN_DIR docs/scans
+usage: export_scans.py NPZ_DIR docs/scans
 """
 import json, sys
 from pathlib import Path
 import numpy as np
-import open3d as o3d
-from scipy.spatial import cKDTree
 
 SCANS = [  # (capture, title)
     ("LowerEngineRoom_PumpSide", "Lower engine room · pump side"),
@@ -51,25 +50,25 @@ def write(out, key, P, C, L, meta):
 
 
 def main():
-    blk, per_scan, out = map(Path, sys.argv[1:4])
+    src, out = map(Path, sys.argv[1:3])
     out.mkdir(parents=True, exist_ok=True)
     index = []
     for scene, title in SCANS:
-        pc = o3d.io.read_point_cloud(str(blk / f"{scene}.ply"))
-        P = np.asarray(pc.points); C = (np.asarray(pc.colors) * 255).round().astype("u1")
-        B = sorted(blk.glob(f"{scene}_block*.npy"), key=lambda f: int(f.stem.rsplit("block", 1)[1]))
-        allp = np.concatenate([np.load(f) for f in B])
-        lab = np.concatenate([np.full(len(np.load(f, mmap_mode="r")), i) for i, f in enumerate(B)])
-        L = lab[cKDTree(allp).query(P)[1]].astype("u1")
-        P, C, L = thin(P, C, L, MAX_POINTS, 0.025)
-        index.append(write(out, scene, P, C, L, dict(title=title, frames=FRAMES[scene], blocks=len(B), label="block")))
+        d = np.load(src / f"{scene}.npz")
+        P, C, L = thin(d["P"], d["C"], d["L"], MAX_POINTS, 0.025)
+        index.append(write(out, scene, P, C, L, dict(title=title, frames=FRAMES[scene], blocks=int(d["blocks"]), label="block")))
         print(scene, index[-1]["points"], index[-1]["bytes"] // 1e6, "MB", flush=True)
-    # whole ship: every capture, thinned, labelled by capture
+    # whole ship: every capture, thinned, labelled by capture. The lower engine room recordings share one
+    # deck, so their floors (2nd-percentile height) are set to the common median; this corrects captures
+    # whose height ShipMap's cameras fit poorly (LowerEngineRoom_Back1 sat 1.2 m low).
+    files = sorted(src.glob("*.npz"))
+    lower = {f.stem: np.percentile(np.load(f)["P"][:, 2], 2) for f in files if f.stem.startswith("LowerEngineRoom")}
+    deck = np.median(list(lower.values()))
     Ps, Cs, Ls, names = [], [], [], []
-    for i, f in enumerate(sorted(per_scan.glob("*.ply"))):
-        pc = o3d.io.read_point_cloud(str(f))
-        P = np.asarray(pc.points); C = (np.asarray(pc.colors) * 255).round().astype("u1")
-        P, C, L = thin(P, C, np.full(len(P), i, "u1"), SHIP_PER_CAPTURE, 0.05, seed=i)
+    for i, f in enumerate(files):
+        d = np.load(f)
+        P = d["P"] + [0, 0, deck - lower[f.stem]] if f.stem in lower else d["P"]
+        P, C, L = thin(P, d["C"], np.full(len(P), i, "u1"), SHIP_PER_CAPTURE, 0.05, seed=i)
         Ps.append(P); Cs.append(C); Ls.append(L); names.append(f.stem)
     index.append(write(out, "WholeShip", np.concatenate(Ps), np.concatenate(Cs), np.concatenate(Ls),
                        dict(title="All 20 captures combined", frames=None, blocks=None, label="capture", captures=names)))
