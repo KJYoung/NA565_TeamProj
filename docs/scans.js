@@ -27,12 +27,12 @@ async function start() {
   renderer.setClearColor(0x15181c);
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 500);
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.02, 1000);
   camera.up.set(0, 0, 1);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   const ceiling = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e9);   // keeps points with z <= constant
-  const material = new THREE.PointsMaterial({size: 0.04, vertexColors: true, sizeAttenuation: true, clippingPlanes: [ceiling]});
+  const material = new THREE.PointsMaterial({size: 2.1, vertexColors: true, sizeAttenuation: false, clippingPlanes: [ceiling]});
   const cache = new Map();
   let points = null, current = null, zRange = [0, 1];
 
@@ -97,23 +97,25 @@ async function start() {
     ceiling.constant = f >= 1 ? 1e9 : zRange[0] + f * (zRange[1] - zRange[0]);
   }
   function setSize() {
-    material.size = (current?.key === 'WholeShip' ? 0.05 : 0.025) * Number($('scan-size').value);
+    material.size = Number($('scan-size').value);   // pixels, as in the Frame Budget viewer
   }
   function frameView(pos) {
-    // 5th–95th percentile bounds, so a few stray points do not push the camera away
+    // framed like the Frame Budget viewer: 1st-99th percentile box, seen from above at an angle
     const n = pos.length / 3, step = Math.max(1, Math.floor(n / 20000)), lo = [], hi = [];
     for (let a = 0; a < 3; a++) {
       const v = [];
       for (let i = 0; i < n; i += step) v.push(pos[3*i+a]);
       v.sort((x, y) => x - y);
-      lo.push(v[Math.floor(v.length * .05)]); hi.push(v[Math.floor(v.length * .95)]);
+      lo.push(v[Math.floor(v.length * .01)]); hi.push(v[Math.floor(v.length * .99)]);
     }
     zRange = [lo[2], hi[2]];
     const centre = new THREE.Vector3((lo[0]+hi[0])/2, (lo[1]+hi[1])/2, (lo[2]+hi[2])/2);
-    const r = .5 * Math.hypot(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]);
+    const r = Math.max(.4, .5 * Math.hypot(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]));
+    const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect));
+    const distance = r / Math.sin(half) * .95;
     controls.target.copy(centre);
-    camera.position.copy(centre).add(new THREE.Vector3(.55, -.25, .8).normalize().multiplyScalar(r * 2.1));
-    camera.near = r / 500; camera.far = r * 40; camera.updateProjectionMatrix();
+    camera.position.copy(centre).add(new THREE.Vector3(.52, -1, .69).normalize().multiplyScalar(distance));
+    camera.near = Math.max(.005, r / 3000); camera.far = Math.max(1000, distance * 35); camera.updateProjectionMatrix();
     controls.update(); setCut();
   }
 
@@ -134,7 +136,7 @@ async function start() {
     setSize();
     status.hidden = true;
     const facts = entry.frames
-      ? `${entry.frames.toLocaleString()} video frames · ${entry.blocks} blocks of 600 frames, 160 per VGGT-Ω pass · ${(entry.points / 1e6).toFixed(2)} M points shown`
+      ? `${entry.frames.toLocaleString()} video frames · ${entry.blocks} blocks of 600 frames, 160 per VGGT-Ω pass · ${(entry.points / 1e6).toFixed(1)} M of ${(entry.full_points / 1e6).toFixed(1)} M points shown`
       : `All 20 recordings in one ship frame · ${(entry.points / 1e6).toFixed(2)} M points shown`;
     $('scan-facts').textContent = facts;
   }
