@@ -1,0 +1,134 @@
+{
+  "LowerEngineRoom_PumpSide": [
+    {
+      "src": "scans/photos/LowerEngineRoom_PumpSide/1.jpg",
+      "alt": "iPad video frame 402 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_PumpSide/2.jpg",
+      "alt": "iPad video frame 871 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_PumpSide/3.jpg",
+      "alt": "iPad video frame 1808 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_PumpSide/4.jpg",
+      "alt": "iPad video frame 3214 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_PumpSide/5.jpg",
+      "alt": "iPad video frame 4620 of this recording"
+    }
+  ],
+  "UpperEngineRoom_Back": [
+    {
+      "src": "scans/photos/UpperEngineRoom_Back/1.jpg",
+      "alt": "iPad video frame 348 of this recording"
+    },
+    {
+      "src": "scans/photos/UpperEngineRoom_Back/2.jpg",
+      "alt": "iPad video frame 1563 of this recording"
+    },
+    {
+      "src": "scans/photos/UpperEngineRoom_Back/3.jpg",
+      "alt": "iPad video frame 2373 of this recording"
+    },
+    {
+      "src": "scans/photos/UpperEngineRoom_Back/4.jpg",
+      "alt": "iPad video frame 3183 of this recording"
+    },
+    {
+      "src": "scans/photos/UpperEngineRoom_Back/5.jpg",
+      "alt": "iPad video frame 3993 of this recording"
+    }
+  ],
+  "CatWalk_Pipes": [
+    {
+      "src": "scans/photos/CatWalk_Pipes/1.jpg",
+      "alt": "iPad video frame 292 of this recording"
+    },
+    {
+      "src": "scans/photos/CatWalk_Pipes/2.jpg",
+      "alt": "iPad video frame 1652 of this recording"
+    },
+    {
+      "src": "scans/photos/CatWalk_Pipes/3.jpg",
+      "alt": "iPad video frame 1992 of this recording"
+    },
+    {
+      "src": "scans/photos/CatWalk_Pipes/4.jpg",
+      "alt": "iPad video frame 2332 of this recording"
+    },
+    {
+      "src": "scans/photos/CatWalk_Pipes/5.jpg",
+      "alt": "iPad video frame 3012 of this recording"
+    }
+  ],
+  "SteeringRoom1": [
+    {
+      "src": "scans/photos/SteeringRoom1/1.jpg",
+      "alt": "iPad video frame 454 of this recording"
+    },
+    {
+      "src": "scans/photos/SteeringRoom1/2.jpg",
+      "alt": "iPad video frame 1511 of this recording"
+    },
+    {
+      "src": "scans/photos/SteeringRoom1/3.jpg",
+      "alt": "iPad video frame 2040 of this recording"
+    },
+    {
+      "src": "scans/photos/SteeringRoom1/4.jpg",
+      "alt": "iPad video frame 3097 of this recording"
+    },
+    {
+      "src": "scans/photos/SteeringRoom1/5.jpg",
+      "alt": "iPad video frame 5211 of this recording"
+    }
+  ],
+  "LowerEngineRoom_GeneratorOne": [
+    {
+      "src": "scans/photos/LowerEngineRoom_GeneratorOne/1.jpg",
+      "alt": "iPad video frame 428 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_GeneratorOne/2.jpg",
+      "alt": "iPad video frame 1926 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_GeneratorOne/3.jpg",
+      "alt": "iPad video frame 2924 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_GeneratorOne/4.jpg",
+      "alt": "iPad video frame 3922 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_GeneratorOne/5.jpg",
+      "alt": "iPad video frame 4422 of this recording"
+    }
+  ],
+  "LowerEngineRoom_SteamEjector": [
+    {
+      "src": "scans/photos/LowerEngineRoom_SteamEjector/1.jpg",
+      "alt": "iPad video frame 226 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_SteamEjector/2.jpg",
+      "alt": "iPad video frame 1016 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_SteamEjector/3.jpg",
+      "alt": "iPad video frame 1279 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_SteamEjector/4.jpg",
+      "alt": "iPad video frame 1542 of this recording"
+    },
+    {
+      "src": "scans/photos/LowerEngineRoom_SteamEjector/5.jpg",
+      "alt": "iPad video frame 2332 of this recording"
+    }
+  ]
+}

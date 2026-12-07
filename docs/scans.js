@@ -46,6 +46,19 @@ async function start() {
   resize();
 
   const list = await (await fetch('scans/index.json')).json();
+  const photos = await fetch('scans/photos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
+  function showPhotos(entry) {
+    // Photos of the room under the viewer; edit docs/scans/photos.json to change them.
+    const box = $('scan-photos'), items = photos[entry.key] || [];
+    box.replaceChildren(...items.map(p => {
+      const a = document.createElement('a'), img = document.createElement('img');
+      a.href = p.src; a.target = '_blank'; a.rel = 'noopener';
+      img.src = p.src; img.alt = p.alt || entry.title; img.loading = 'lazy'; img.decoding = 'async';
+      a.append(img); return a;
+    }));
+    box.hidden = !items.length;
+  }
 
   async function load(entry) {
     if (cache.has(entry.key)) return cache.get(entry.key);
@@ -122,6 +135,7 @@ async function start() {
   async function show(key) {
     const entry = list.find(e => e.key === key) || list[0];
     current = entry;
+    showPhotos(entry);
     $('scan-label-name').textContent = entry.label === 'capture' ? 'Recording' : '600-frame block';
     status.textContent = `Loading ${entry.title}…`; status.hidden = false;
     const data = await load(entry);
@@ -136,7 +150,7 @@ async function start() {
     setSize();
     status.hidden = true;
     const facts = entry.frames
-      ? `${entry.frames.toLocaleString()} video frames · ${entry.blocks} blocks of 600 frames, 160 per VGGT-Ω pass · ${(entry.points / 1e6).toFixed(1)} M of ${(entry.full_points / 1e6).toFixed(1)} M points shown`
+      ? `${entry.frames.toLocaleString()} video frames · ${entry.blocks} blocks of 600 frames, 160 per VGGT-Ω pass · ${(entry.points / 1e6).toFixed(1)} M points shown, within 3 m of their camera`
       : `All 20 recordings in one ship frame · ${(entry.points / 1e6).toFixed(2)} M points shown`;
     $('scan-facts').textContent = facts;
   }

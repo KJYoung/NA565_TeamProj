@@ -112,6 +112,10 @@ footer a { font-size: 14px; }
 .scan-tools input[type=range] { width: 120px; accent-color: var(--blue); }
 .scan-tools button { font: inherit; font-size: 14px; color: var(--blue); background: none; border: 1px solid var(--line); border-radius: 22px; padding: 5px 14px; cursor: pointer; }
 .scan-tools button:hover { border-color: var(--blue); }
+.scan-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+.scan-photos[hidden] { display: none; }
+.scan-photos a { display: block; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: #e8ebee; }
+.scan-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 600px) {
   .paper-header, main, footer { width: calc(100% - 32px); }
@@ -146,6 +150,8 @@ footer a { font-size: 14px; }
   .capture-strip img { aspect-ratio: 1.3; }
   .capture-strip figcaption { font-size: 12px; }
   .scan-view { aspect-ratio: 4 / 5; }
+  .scan-photos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .scan-photos a { scroll-snap-align: start; }
   .scan-tools { gap: 0 16px; }
   .scan-tools label { min-height: 44px; }
 }

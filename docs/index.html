@@ -153,10 +153,12 @@
           <button type="button" id="scan-reset">Reset view</button>
         </div>
         <p id="scan-facts" class="chart-note" aria-live="polite">Drag to rotate, right-drag or two-finger drag to pan, scroll or pinch to zoom.</p>
+        <!-- Room photos come from docs/scans/photos.json (one list of images per recording). -->
+        <div id="scan-photos" class="scan-photos" aria-label="Photos of this room" hidden></div>
       </div>
       <p><strong>Block-wise reconstruction.</strong> Scoring each camera on its own block, map MAE averaged 30.5 cm, compared with 39.7 cm for a single 160-frame pass. Blocks were better in 16 of 20 recordings and covered 99.4% of the sensor depth.</p>
       <p><strong>Joined map.</strong> Joining all blocks with ARKit poses covered the whole route but raised map MAE to 44.5 cm. The map renderer keeps the nearest point from any input frame, so stray points at depth edges accumulate as more frames are fused.</p>
-      <p><strong>Thinned for the web.</strong> Each scan is a random 1.2 million points from the full block map (3–6 million points), with nothing filtered by distance. The combined scan keeps 120,000 points per recording.</p>
+      <p><strong>Thinned for the web.</strong> Points more than 3 m from the camera that produced them are removed, as in the clean-up used for scoring. Each scan then shows a random 1.2 million of the remaining points. The combined scan keeps 120,000 points per recording.</p>
       <noscript><p>The interactive viewer needs JavaScript and WebGL.</p></noscript>
     </article>
   </section>

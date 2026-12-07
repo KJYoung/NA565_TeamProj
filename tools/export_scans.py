@@ -2,8 +2,9 @@
 
 Input: the Frame Budget viewer's "Blocks x 160 - ARKit poses" clouds (assets/<capture>/bark.bin,
 built on the lab desktop, not in this repo): 600-frame blocks, 160 frames per VGGT-Omega pass, each
-frame placed at its own ARKit pose, ~595k points sampled per block, no distance clean-up.
-Each scan here is a random subsample of that cloud, so it looks the same, only sparser.
+frame placed at its own ARKit pose, ~595k points sampled per block.
+Points more than MAX_DEPTH (3 m) from the camera that produced them are removed (the viewer's
+'<= 3 m' clean-up); each scan is then a random subsample of what is left.
 
 Single captures are shown in their own ARKit frame turned z up. For the whole-ship scan each
 capture gets one yaw + translation into the ShipMap ship frame, fitted robustly (RANSAC) to
@@ -32,11 +33,13 @@ SCANS = [  # (capture, title)
 ]
 MAX_POINTS = 1_200_000
 SHIP_PER_CAPTURE = 120_000
+MAX_DEPTH = 3.0   # metres from the point's own camera
 UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)   # ARKit (y up) -> z up
 
 
 def load_cloud(assets, scene):
-    """bark.bin -> points (ARKit world minus the first camera centre), RGB, block index, block count.
+    """bark.bin -> points (ARKit world minus the first camera centre), RGB, block index, block count,
+    keeping only points within MAX_DEPTH of their own camera.
     bark.bin: xyz float32[n,3] | camera distance uint16[n] (cm) | rgb uint8[n,3]."""
     info = json.load(open(assets / scene / "scene.json"))
     c = next(c for c in info["conditions"] if c["key"] == "bark")
@@ -45,10 +48,17 @@ def load_cloud(assets, scene):
     assert len(raw) == n * 17
     P = np.frombuffer(raw, "<f4", n * 3).reshape(-1, 3).astype("f8")
     C = np.frombuffer(raw, "u1", n * 3, n * 14).reshape(-1, 3)
+    D = np.frombuffer(raw, "<u2", n, n * 12)
     L = np.zeros(n, "u1")
     for i, r in enumerate(c["chunkRanges"]):
         L[r["start"]:r["start"] + r["count"]] = i
-    return P, C, L, len(c["chunkRanges"])
+    keep = D <= MAX_DEPTH * 100
+    return P[keep], C[keep], L[keep], len(c["chunkRanges"])
+
+
+def c_full(assets, scene):
+    info = json.load(open(assets / scene / "scene.json"))
+    return next(c for c in info["conditions"] if c["key"] == "bark")["points"]
 
 
 def sample(n_total, n, seed):
@@ -114,7 +124,7 @@ def main():
         frames = len(np.load(tracks / f"{scene}.npz")["ids"])
         k = sample(len(P), MAX_POINTS, 0)
         index.append(write(out, scene, P[k] @ UP.T, C[k], L[k],
-                           dict(title=title, frames=frames, blocks=blocks, label="block", full_points=len(P))))
+                           dict(title=title, frames=frames, blocks=blocks, label="block", full_points=c_full(assets, scene))))
         print(scene, index[-1]["points"], "of", len(P), index[-1]["bytes"] // 1e6, "MB", flush=True)
     names = sorted(p.parent.name for p in assets.glob("*/scene.json") if (p.parent / "bark.bin").exists())
     Ps, Cs = {}, {}
