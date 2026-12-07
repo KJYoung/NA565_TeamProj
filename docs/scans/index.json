@@ -1,0 +1,170 @@
+[
+ {
+  "title": "Lower engine room \u00b7 pump side",
+  "frames": 5022,
+  "blocks": 9,
+  "label": "block",
+  "full_points": 5358240,
+  "key": "LowerEngineRoom_PumpSide",
+  "file": "scans/LowerEngineRoom_PumpSide.bin",
+  "points": 1200000,
+  "origin": [
+   -10.2885,
+   0.3744,
+   -1.9529
+  ],
+  "step": [
+   0.0002536799584444977,
+   0.00016494992896749633,
+   5.1976496270894915e-05
+  ],
+  "bytes": 12000000
+ },
+ {
+  "title": "Upper engine room \u00b7 back",
+  "frames": 4341,
+  "blocks": 7,
+  "label": "block",
+  "full_points": 4167520,
+  "key": "UpperEngineRoom_Back",
+  "file": "scans/UpperEngineRoom_Back.bin",
+  "points": 1200000,
+  "origin": [
+   -11.5376,
+   -12.8396,
+   -3.4216
+  ],
+  "step": [
+   0.0002348926398959123,
+   0.0002499456108048441,
+   9.043025162815366e-05
+  ],
+  "bytes": 12000000
+ },
+ {
+  "title": "Catwalk \u00b7 pipes",
+  "frames": 3644,
+  "blocks": 6,
+  "label": "block",
+  "full_points": 3572160,
+  "key": "CatWalk_Pipes",
+  "file": "scans/CatWalk_Pipes.bin",
+  "points": 1200000,
+  "origin": [
+   -0.4799,
+   -2.9784,
+   -5.7678
+  ],
+  "step": [
+   0.00018002372625864206,
+   0.00015461029573118803,
+   9.719203591137553e-05
+  ],
+  "bytes": 12000000
+ },
+ {
+  "title": "Steering room",
+  "frames": 5665,
+  "blocks": 10,
+  "label": "block",
+  "full_points": 5953600,
+  "key": "SteeringRoom1",
+  "file": "scans/SteeringRoom1.bin",
+  "points": 1200000,
+  "origin": [
+   -2.7181,
+   -3.2979,
+   -2.0622
+  ],
+  "step": [
+   0.0001666201127787845,
+   0.00014245784227204304,
+   6.594325745415886e-05
+  ],
+  "bytes": 12000000
+ },
+ {
+  "title": "Lower engine room \u00b7 generator one",
+  "frames": 5349,
+  "blocks": 9,
+  "label": "block",
+  "full_points": 5358240,
+  "key": "LowerEngineRoom_GeneratorOne",
+  "file": "scans/LowerEngineRoom_GeneratorOne.bin",
+  "points": 1200000,
+  "origin": [
+   -3.5946,
+   -6.794,
+   -2.021
+  ],
+  "step": [
+   9.694399927904288e-05,
+   0.00011368441419833547,
+   5.273301641246388e-05
+  ],
+  "bytes": 12000000
+ },
+ {
+  "title": "Lower engine room \u00b7 steam ejector",
+  "frames": 2821,
+  "blocks": 5,
+  "label": "block",
+  "full_points": 2976800,
+  "key": "LowerEngineRoom_SteamEjector",
+  "file": "scans/LowerEngineRoom_SteamEjector.bin",
+  "points": 1200000,
+  "origin": [
+   -1.8267,
+   -4.2808,
+   -1.7229
+  ],
+  "step": [
+   6.650199222193618e-05,
+   4.525596638734293e-05,
+   4.696693392761096e-05
+  ],
+  "bytes": 12000000
+ },
+ {
+  "title": "All 20 captures combined",
+  "frames": null,
+  "blocks": null,
+  "label": "capture",
+  "captures": [
+   "CatWalk_Pipes",
+   "LowerEngineRoom_Back1",
+   "LowerEngineRoom_Back2",
+   "LowerEngineRoom_Condensor",
+   "LowerEngineRoom_DarkCorner",
+   "LowerEngineRoom_DarkCorner_LawnMower",
+   "LowerEngineRoom_GeneratorOne",
+   "LowerEngineRoom_GeneratorSide",
+   "LowerEngineRoom_GeneratorTwo",
+   "LowerEngineRoom_Pump",
+   "LowerEngineRoom_PumpSide",
+   "LowerEngineRoom_SteamEjector",
+   "LowerEngineRoom_SteamEjector_LawnMower",
+   "SteeringRoom1",
+   "SteeringRoom2",
+   "SteeringRoom_HighLight",
+   "UpperEngineRoom_Back",
+   "UpperEngineRoom_Sewage1",
+   "UpperEngineRoom_Sewage2",
+   "UpperEngineRoom_YellowValveObject"
+  ],
+  "key": "WholeShip",
+  "file": "scans/WholeShip.bin",
+  "points": 2400000,
+  "origin": [
+   -19.1412,
+   -10.7688,
+   -1.9269
+  ],
+  "step": [
+   0.00033214565952858246,
+   0.0007331743909948007,
+   0.0001279185808653748
+  ],
+  "bytes": 24000000
+ }
+]

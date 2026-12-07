@@ -102,6 +102,21 @@ summary:hover { text-decoration: underline; text-underline-offset: .19em; }
 footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: var(--reading); border-top: 1px solid var(--line); margin-top: 38px; padding: 17px 0 28px; }
 footer a { font-size: 14px; }
 
+.scan-view { position: relative; aspect-ratio: 16 / 10; background: #15181c; border-radius: 4px; overflow: hidden; }
+.scan-view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.scan-view canvas:active { cursor: grabbing; }
+.scan-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; color: #d5dade; font-size: 14px; text-align: center; pointer-events: none; }
+.scan-status[hidden] { display: none; }
+.scan-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.scan-tools label { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; }
+.scan-tools input[type=range] { width: 120px; accent-color: var(--blue); }
+.scan-tools button { font: inherit; font-size: 14px; color: var(--blue); background: none; border: 1px solid var(--line); border-radius: 22px; padding: 5px 14px; cursor: pointer; }
+.scan-tools button:hover { border-color: var(--blue); }
+.scan-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.scan-photos[hidden] { display: none; }
+.scan-photos a { display: block; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: #e8ebee; }
+.scan-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 @media (max-width: 600px) {
   .paper-header, main, footer { width: calc(100% - 32px); }
   .paper-header { padding-top: 28px; }
@@ -134,4 +149,9 @@ footer a { font-size: 14px; }
   .capture-strip { gap: 6px; }
   .capture-strip img { aspect-ratio: 1.3; }
   .capture-strip figcaption { font-size: 12px; }
+  .scan-view { aspect-ratio: 4 / 5; }
+  .scan-photos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .scan-photos a { scroll-snap-align: start; }
+  .scan-tools { gap: 0 16px; }
+  .scan-tools label { min-height: 44px; }
 }
