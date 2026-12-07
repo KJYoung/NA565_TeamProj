@@ -8,9 +8,9 @@
   <title>From Pixels to Pipes · University of Michigan</title>
   <link rel="icon" href="assets/mark.png" type="image/png">
   <link rel="preload" href="assets/instrument-sans.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=scans3">
   <script src="board.js" defer></script>
-  <script src="scans.js" type="module"></script>
+  <script src="scans.js?v=scans3" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#results">Skip to results</a>
@@ -147,8 +147,15 @@
           <canvas id="scan-canvas" aria-label="Interactive point cloud. Drag to rotate, right-drag to pan, scroll to zoom."></canvas>
           <p id="scan-status" class="scan-status">The viewer loads when this tab opens.</p>
         </div>
-        <!-- Room photos come from docs/scans/photos.json (one list of images per recording). -->
-        <div id="scan-photos" class="scan-photos" aria-label="Photos of this room" hidden></div>
+        <!-- Room photos come from docs/scans/photos.json (one list per recording); scans.js swaps them when the recording changes.
+             The images below are the first recording's, shown before the viewer loads. -->
+        <div id="scan-photos" class="scan-photos" aria-label="Photos of this room">
+          <a href="scans/photos/LowerEngineRoom_PumpSide/1.jpg" target="_blank" rel="noopener"><img src="scans/photos/LowerEngineRoom_PumpSide/1.jpg" alt="iPad video frame 402 of this recording" loading="lazy"></a>
+          <a href="scans/photos/LowerEngineRoom_PumpSide/2.jpg" target="_blank" rel="noopener"><img src="scans/photos/LowerEngineRoom_PumpSide/2.jpg" alt="iPad video frame 871 of this recording" loading="lazy"></a>
+          <a href="scans/photos/LowerEngineRoom_PumpSide/3.jpg" target="_blank" rel="noopener"><img src="scans/photos/LowerEngineRoom_PumpSide/3.jpg" alt="iPad video frame 1808 of this recording" loading="lazy"></a>
+          <a href="scans/photos/LowerEngineRoom_PumpSide/4.jpg" target="_blank" rel="noopener"><img src="scans/photos/LowerEngineRoom_PumpSide/4.jpg" alt="iPad video frame 3214 of this recording" loading="lazy"></a>
+          <a href="scans/photos/LowerEngineRoom_PumpSide/5.jpg" target="_blank" rel="noopener"><img src="scans/photos/LowerEngineRoom_PumpSide/5.jpg" alt="iPad video frame 4620 of this recording" loading="lazy"></a>
+        </div>
         <div class="scan-tools">
           <label>Point size <input id="scan-size" type="range" min="1" max="6" step="0.1" value="1"></label>
           <label>Ceiling cut <input id="scan-cut" type="range" min="0.2" max="1" step="0.01" value="1"></label>
